@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>나의 사주 달력</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, a personal almanac read often
+   IDEA a Korean wall almanac (책력): vermilion header, 간지 printed in five-element inks
+   PICTURE the four pillars as large printed columns; below, a heat-tinted month calendar
+   COLOUR white paper, ink, 丙火 vermilion band; wood green = good, amber = caution
+   TYPE Noto Serif KR 900 for 한자 and titles + Noto Sans KR for text
+   LAYOUT laptop: title beside pillars, 대운 strip, year card beside months, calendar, finder; phone: stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141312);--ink:light-dark(#1b1a18,#efeae2);--mute:light-dark(#68625b,#a8a197);--line:light-dark(#e4ded4,#36322d);--card:light-dark(#ffffff,#1e1c1a);--soft:light-dark(#f6f2ec,#1a1816);--band:light-dark(#b3301c,#86281a);--wood:light-dark(#1f7a46,#62c98f);--fire:light-dark(#cc3720,#ff8069);--earth:light-dark(#a8730f,#e6b456);--metal:light-dark(#66707c,#b8c0cb);--water:light-dark(#1b4e92,#7eaaf0);--good:var(--wood);--warn:light-dark(#b25a00,#f2a24c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+h2{font:900 clamp(24px,3vw,30px)/1.2 "Noto Serif KR",serif;letter-spacing:-.02em;margin:0 0 6px}
+[hidden]{display:none!important}
+.band{padding-block:clamp(26px,4vw,52px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.soft{background:var(--soft)}
+.lead{color:var(--mute);margin:0 0 18px;max-width:70ch}
+.mute{color:var(--mute);font-size:14px}
+.e0{color:var(--wood)}.e1{color:var(--fire)}.e2{color:var(--earth)}.e3{color:var(--metal)}.e4{color:var(--water)}
+.m2{color:var(--good)}.m1{color:var(--mute)}.m0{color:var(--warn)}
+.mk{font-weight:900;font-size:18px;line-height:1}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--water);outline-offset:2px}
+.btn{min-height:44px;border-radius:10px;border:1px solid transparent;background:var(--band);color:#fff;padding:0 18px;font-weight:700;white-space:nowrap}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.fl{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mute)}
+.fl input,.fl select,.mf input{font:16px/1.3 "Noto Sans KR",sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;height:44px;padding:0 12px;width:100%}
+.nb{min-width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 12px}
+.nb:hover{border-color:var(--ink)}
+.nav{display:inline-flex;gap:6px;align-items:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="band top">
+<style>
+.top{background:var(--band);color:#fff}
+.hgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:clamp(20px,4vw,56px);align-items:center}
+.top h1{font:900 clamp(34px,5vw,52px)/1.05 "Noto Serif KR",serif;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance}
+.top p{margin:0 0 8px;color:#fff}
+.facts{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0;padding:0;list-style:none}
+.facts li{background:rgba(255,255,255,.16);border-radius:999px;padding:4px 12px;font-size:14px}
+.pillars{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.pc{background:var(--card);color:var(--ink);border-radius:14px;padding:10px 4px 12px;text-align:center;box-shadow:0 3px 0 rgba(0,0,0,.22)}
+.pc .lb{font-size:13px;color:var(--mute)}
+.pc .ch{font:900 clamp(40px,6vw,66px)/1.08 "Noto Serif KR",serif}
+.pc .rd{font-size:13px;color:var(--mute)}
+.pc .gd{font-size:13px;font-weight:700;min-height:1.4em}
+.pc hr{border:0;border-top:1px dashed var(--line);margin:8px 10px}
+.pc.me{box-shadow:0 0 0 3px #ffd8a6,0 3px 0 rgba(0,0,0,.22)}
+.pc.none .ch{color:var(--line)}
+.oh{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:12px}
+.oh div{background:rgba(255,255,255,.14);border-radius:10px;padding:6px 4px;font-size:13px;color:#fff;text-align:center}
+.oh b{display:block;font:900 20px/1.2 "Noto Serif KR",serif}
+@media(max-width:760px){.hgrid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="wrap">
+<div class="hgrid">
+<div>
+<h1 id="hname">나의 사주 달력</h1>
+<p id="hbirth">1984년 8월 20일(음력 7월 24일) 새벽 2시 15분생 · 여자</p>
+<p id="hdesc">태양 같은 병화(丙火) 일간이에요. 가을에 태어나 불이 약한 신약 사주라 나무(용신)와 불(희신)이 들어올 때 힘이 붙고, 물·흙이 몰리면 지치기 쉬워요.</p>
+<ul class="facts" id="hfacts"></ul>
+</div>
+<div>
+<div class="pillars" id="pillars"></div>
+<div class="oh" id="oh"></div>
+</div>
+</div>
+</div>
+</header>
+
+<section class="band" id="daeun">
+<style>
+.dy{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px}
+.dc{border:1px solid var(--line);border-radius:12px;padding:12px 10px;background:var(--card);text-align:left;min-height:44px}
+.dc:hover{border-color:var(--ink)}
+.dc.now{border:2px solid var(--band);background:var(--soft)}
+.dc .yr{font-size:13px;color:var(--mute);white-space:nowrap}
+.dc .gz{display:flex;justify-content:space-between;align-items:center;font:900 30px/1.2 "Noto Serif KR",serif;margin:4px 0}
+.dc .kw{font-size:14px;line-height:1.45}
+.dc .tag{font-size:13px;color:var(--band);font-weight:700}
+@media(max-width:960px){.dy{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}.dc{flex:0 0 152px;scroll-snap-align:start}}
+</style>
+<div class="wrap">
+<h2>대운: 10년마다 바뀌는 큰 흐름</h2>
+<p class="lead" id="dnote"></p>
+<div class="dy" id="dy"></div>
+</div>
+</section>
+
+<section class="band soft" id="year">
+<style>
+.yhead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.ycur{font:900 28px/1 "Noto Serif KR",serif;min-width:4.5ch;text-align:center;font-variant-numeric:tabular-nums}
+.ygrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:20px;align-items:start}
+.yc{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.yc .gz{font:900 clamp(60px,7vw,84px)/1 "Noto Serif KR",serif;display:flex;align-items:flex-end;gap:10px}
+.yc .gz .mk{font-size:28px;margin-bottom:8px}
+.yc .sub{color:var(--mute);font-size:14px;margin:10px 0 12px}
+.yc p{margin:0 0 12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px;padding:0;list-style:none}
+.chips li{font-size:13px;border-radius:999px;padding:3px 10px;border:1px solid var(--line)}
+.chips li.p{border-color:var(--good);color:var(--good)}.chips li.n{border-color:var(--warn);color:var(--warn)}
+.tj{border-top:1px dashed var(--line);padding-top:12px;font-size:15px}
+.tj p{margin:0 0 6px}
+.tj .hz{font:700 18px/1.4 "Noto Serif KR",serif}
+.months{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.mc{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:44px}
+.mc:hover{border-color:var(--ink)}
+.mc.on{border:2px solid var(--band)}
+.mc .t1{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--mute);white-space:nowrap}
+.mc .gz{font:900 26px/1.25 "Noto Serif KR",serif}
+.mc .gd{font-size:13px;color:var(--mute)}
+.mc .kw{font-size:14px;line-height:1.4;margin-top:2px}
+@media(max-width:820px){.ygrid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="wrap">
+<div class="yhead">
+<div><h2>세운과 월운</h2><p class="lead" style="margin:0">한 해는 입춘, 한 달은 절기(입춘·경칩…)에 바뀌어요. 월 카드를 누르면 아래 달력이 그 달로 가요.</p></div>
+<div class="nav"><button class="nb" id="yp" aria-label="이전 해">◀</button><span class="ycur" id="ycur"></span><button class="nb" id="yn" aria-label="다음 해">▶</button><button class="nb" id="yt">올해</button></div>
+</div>
+<div class="ygrid">
+<article class="yc" id="yc"></article>
+<div class="months" id="months"></div>
+</div>
+</div>
+</section>
+
+<section class="band" id="cal">
+<style>
+.chead{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:14px;color:var(--mute)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.cgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.dow{font-size:13px;text-align:center;color:var(--mute);padding:4px 0}
+.dow.su{color:var(--fire)}.dow.sa{color:var(--water)}
+.dd{background:var(--card);border:1px solid var(--line);border-radius:10px;min-height:84px;padding:6px 7px;text-align:left;display:flex;flex-direction:column;gap:1px;position:relative}
+.dd.k2{background:color-mix(in srgb,var(--good) 12%,var(--card))}
+.dd.k0{background:color-mix(in srgb,var(--warn) 12%,var(--card))}
+.dd.out{visibility:hidden}
+.dd .n{font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
+.dd.su .n{color:var(--fire)}.dd.sa .n{color:var(--water)}
+.dd .g{font:900 18px/1.2 "Noto Serif KR",serif}
+.dd .lu{font-size:13px;color:var(--mute);line-height:1.2}
+.dd .tm{font-size:13px;color:var(--band);font-weight:700;line-height:1.2}
+.dd .mm{font-size:13px;color:var(--water);font-weight:700;line-height:1.2;margin-top:auto}
+.dot{position:absolute;top:8px;right:8px;width:10px;height:10px;border-radius:50%}
+.dot.m2{background:var(--good)}.dot.m1{border:1.5px solid var(--mute)}.dot.m0{background:var(--warn)}
+.dd.today{box-shadow:inset 0 0 0 2px var(--band)}
+.dd.sel{border-color:var(--ink);border-width:2px}
+.detail{margin-top:14px;background:var(--soft);border-radius:14px;padding:16px 18px;display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,.9fr);gap:12px 22px;align-items:start}
+.detail .big{font:900 56px/1 "Noto Serif KR",serif}
+.detail h3{margin:0 0 4px;font-size:20px;line-height:1.3}
+.detail p{margin:0 0 4px}
+.detail ul{margin:6px 0 0;padding-left:18px}
+.memo h4{margin:0 0 6px;font-size:16px}
+.ml{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:6px}
+.ml li{display:flex;gap:8px;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:2px 2px 2px 12px}
+.ml li span{overflow-wrap:anywhere}
+.mdel{min-width:44px;min-height:44px;border:0;background:transparent;font-size:20px;color:var(--mute)}
+.mf{display:flex;gap:8px}
+@media(max-width:900px){.detail{grid-template-columns:auto minmax(0,1fr)}.memo{grid-column:1/-1}}
+@media(max-width:600px){.cgrid{gap:3px}.dd{min-height:64px;padding:4px 5px}.dd .g{font-size:15px}.dd .lu{display:none}.dd .mm{font-size:0;height:4px;border-radius:2px;background:var(--water)}.dot{top:6px;right:5px;width:8px;height:8px}.detail{grid-template-columns:minmax(0,1fr)}.detail .big{font-size:46px}}
+</style>
+<div class="wrap">
+<div class="chead">
+<div class="nav"><button class="nb" id="cp" aria-label="이전 달">◀</button><h2 id="ctitle" style="margin:0 6px;min-width:6.5em;text-align:center"></h2><button class="nb" id="cn" aria-label="다음 달">▶</button><button class="nb" id="ct">오늘</button></div>
+<div class="legend"><span><i class="dot m2" style="position:static"></i>기운 받는 날</span><span><i class="dot m1" style="position:static"></i>무난</span><span><i class="dot m0" style="position:static"></i>조심</span></div>
+</div>
+<div class="cgrid" id="cgrid"></div>
+<div class="detail" id="detail"></div>
+</div>
+</section>
+
+<section class="band soft" id="find">
+<style>
+.fctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;align-items:end;margin-bottom:12px}
+.fsum{margin:0 0 10px}
+.fres{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:8px}
+.fr{width:100%;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:start;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-height:44px}
+.fr:hover{border-color:var(--ink)}
+.fr .rk{font:900 22px/1.1 "Noto Serif KR",serif;color:var(--band);font-variant-numeric:tabular-nums}
+.fr .dt{font-weight:700;white-space:nowrap}
+.fr .gz{font:900 20px/1 "Noto Serif KR",serif;margin-left:6px}
+.fr .why{display:block;font-size:14px;color:var(--mute);margin-top:2px}
+.fr .pm{font-size:22px;font-weight:900;line-height:1}
+</style>
+<div class="wrap">
+<h2>길일 찾기</h2>
+<p class="lead">이사·계약처럼 날을 잡아야 할 때 써요. 내 사주와 그날 일진을 따져서 점수가 높은 날부터 보여 줘요. 이사는 손 없는 날(음력 9·10·19·20·29·30일)을 더 쳐 줘요.</p>
+<div class="fctl">
+<label class="fl">무엇을 하나요<select id="fp"><option value="good">그냥 좋은 날</option><option value="move">이사</option><option value="contract">계약·서류</option><option value="meet">면접·발표·중요한 미팅</option><option value="trip">여행·나들이</option></select></label>
+<label class="fl">기간<select id="fr"><option value="30">앞으로 30일</option><option value="90" selected>앞으로 90일</option><option value="365">앞으로 1년</option><option value="custom">직접 고르기</option></select></label>
+<label class="fl" id="ffw1" hidden>시작<input type="date" id="ff"></label>
+<label class="fl" id="ffw2" hidden>끝<input type="date" id="ft"></label>
+</div>
+<p class="mute fsum" id="fsum"></p>
+<ul class="fres" id="fres"></ul>
+</div>
+</section>
+
+<footer class="band">
+<style>
+footer p{margin:0 auto 6px;max-width:1240px;font-size:14px;color:var(--mute)}
+</style>
+<p id="sstat"></p>
+<p>계산 기준: 절기와 음력은 천문 계산 근사치(몇 분 오차), 대운은 세는 나이 기준, 시주는 한국 표준시에서 30분을 보정했어요. 날·달·해의 표시는 원국과의 오행·합충 규칙으로 자동 계산하고, 2026년 12월과 2027년은 함께 풀어 본 내용을 그대로 넣었어요. 재미로 참고하세요.</p>
+</footer>
+
+<style>
+.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,160%);background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 12px 10px 16px;display:flex;gap:12px;align-items:center;z-index:40;transition:transform .25s;max-width:calc(100% - 32px)}
+.toast.on{transform:translate(-50%,0)}
+.toast button{background:transparent;border:1px solid currentColor;color:inherit;border-radius:8px;min-height:36px;padding:0 10px;white-space:nowrap}
+</style>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+const FIREBASE_DB_URL=''; // 깃허브 페이지에 올릴 때: 가족 달력 Firebase의 databaseURL을 넣으면 메모가 기기끼리 공유돼요. 비워 두면 그 기기에만 저장돼요.
+const SG='甲乙丙丁戊己庚辛壬癸',BR='子丑寅卯辰巳午未申酉戌亥',SK='갑을병정무기경신임계',BK='자축인묘진사오미신유술해',EH='木火土金水',EN=['목','화','토','금','수'];
+const SE=[0,0,1,1,2,2,3,3,4,4],BE=[4,2,0,0,2,1,1,2,3,3,2,4],BH=[9,5,0,1,4,2,3,5,6,7,4,8];
+const GN=[['비견','겁재'],['식신','상관'],['편재','정재'],['편관','정관'],['편인','정인']];
+const GK={비견:'동료·내 힘',겁재:'경쟁·지출',식신:'창작·결과물',상관:'표현·말·변화',편재:'바쁜 활동·큰돈',정재:'살림·안정 수입',편관:'압박·도전',정관:'조직·인정',편인:'아이디어·공부',정인:'도움·문서·자격'};
+const MK=['△','○','◎'],POSB=['연지','월지','일지','시지'],POSS=['연간','월간','일간','시간'],PM=['바깥 환경·윗사람이','직장·사회 자리가','나·집·마음이','자녀·계획이'];
+const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const H9=9*36e5,DAY=864e5,D2R=Math.PI/180;
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,'0'),key=(y,m,d)=>y+'-'+pad(m)+'-'+pad(d);
+const dIdx=(y,m,d)=>Math.round(Date.UTC(y,m-1,d)/DAY);
+const ymd=i=>{const t=new Date(i*DAY);return{y:t.getUTCFullYear(),m:t.getUTCMonth()+1,d:t.getUTCDate()}};
+const gzOf=i=>{const x=((i+2440588+49)%60+60)%60;return{s:x%10,b:x%12}};
+const ys=Y=>((Y-4)%10+10)%10,yb=Y=>((Y-4)%12+12)%12;
+const hz=(s,b)=>'<span class="e'+SE[s]+'">'+SG[s]+'</span><span class="e'+BE[b]+'">'+BR[b]+'</span>';
+const kr=(s,b)=>SK[s]+BK[b];
+const WDN='일월화수목금토';
+
+/* 절기와 음력 */
+function sunLon(t){const T=(t/DAY+2440587.5-2451545)/36525,L0=280.46646+36000.76983*T,M=(357.52911+35999.05029*T)*D2R,C=(1.914602-.004817*T)*Math.sin(M)+.019993*Math.sin(2*M)+.000289*Math.sin(3*M),om=(125.04-1934.136*T)*D2R;return((L0+C-.00569-.00478*Math.sin(om))%360+360)%360}
+const TN=['입춘','경칩','청명','입하','망종','소서','입추','백로','한로','입동','대설','소한'];
+const TA=[[1,4],[2,6],[3,5],[4,6],[5,6],[6,7],[7,8],[8,8],[9,8],[10,7],[11,7],[0,6]];
+const tC=new Map();
+function terms(Y){if(tC.has(Y))return tC.get(Y);const out=[];
+for(let i=0;i<13;i++){const k=i%12,y=(i===12||k===11)?Y+1:Y,deg=(315+30*k)%360,f=t=>((sunLon(t)-deg+540)%360)-180;
+let lo=Date.UTC(y,TA[k][0],TA[k][1])-9*DAY,hi=lo+18*DAY;for(let n=0;n<40;n++){const md=(lo+hi)/2;if(f(md)<0)lo=md;else hi=md}out.push(hi)}
+tC.set(Y,out);return out}
+function monthsOf(Y){const T=terms(Y),s0=[2,4,6,8,0][ys(Y)%5];return T.slice(0,12).map((t,i)=>({i,t,s:(s0+i)%10,b:(2+i)%12}))}
+function kst(t){const d=new Date(t+H9);return{y:d.getUTCFullYear(),m:d.getUTCMonth()+1,d:d.getUTCDate(),h:d.getUTCHours(),mi:d.getUTCMinutes()}}
+function sajuAt(y,m,d){const noon=Date.UTC(y,m-1,d,3);let Y=y;if(noon<terms(y)[0])Y=y-1;const ms=monthsOf(Y);let mo=ms[0];for(const x of ms)if(x.t<=noon)mo=x;return{Y,mo}}
+function termOn(y,m,d){for(const Y of [y-1,y]){const T=terms(Y);for(let i=0;i<12;i++){const k=kst(T[i]);if(k.y===y&&k.m===m&&k.d===d)return{n:TN[i],k}}}return null}
+function newMoon(k){const T=k/1236.85,E=1-.002516*T-.0000074*T*T,M=(2.5534+29.1053567*k-.0000014*T*T)*D2R,P=(201.5643+385.81693528*k+.0107582*T*T+.00001238*T*T*T)*D2R,F=(160.7108+390.67050284*k-.0016118*T*T)*D2R,O=(124.7746-1.56375588*k+.0020672*T*T)*D2R,s=Math.sin;
+const j=2451550.09766+29.530588861*k+.00015437*T*T-.4072*s(P)+.17241*E*s(M)+.01608*s(2*P)+.01039*s(2*F)+.00739*E*s(P-M)-.00514*E*s(P+M)+.00208*E*E*s(2*M)-.00111*s(P-2*F)-.00057*s(P+2*F)+.00056*E*s(2*P+M)-.00042*s(3*P)+.00042*E*s(M+2*F)+.00038*E*s(M-2*F)-.00024*E*s(2*P-M)-.00017*s(O)-.00007*s(P+2*M)+.00004*s(2*P-2*F)+.00004*s(3*M)+.00003*s(P+M-2*F)+.00003*s(2*P+2*F)-.00003*s(P+M+2*F)+.00003*s(P-M+2*F)-.00002*s(P-M-2*F)-.00002*s(3*P+M)+.00002*s(4*P);
+return(j-2440587.5)*DAY}
+const lC=new Map(),cyC=new Map();
+function dongji(Y){const f=t=>((sunLon(t)-270+540)%360)-180;let lo=Date.UTC(Y,11,14),hi=Date.UTC(Y,11,30);for(let n=0;n<40;n++){const md=(lo+hi)/2;if(f(md)<0)lo=md;else hi=md}return Math.floor((hi+H9)/DAY)}
+function hasZq(a,b){const l1=sunLon(a*DAY-H9),l2=sunLon(b*DAY-H9),hi=l2>l1?l2:l2+360;for(let v=30;v<=720;v+=30)if(l1<v&&v<=hi)return true;return false}
+function cycle(Y){if(cyC.has(Y))return cyC.get(Y);
+const k0=Math.floor((Y-2001)*12.3685)+8,st=[];for(let k=k0;k<k0+21;k++)st.push(Math.floor((newMoon(k)+H9)/DAY));
+const at=d=>st.findIndex((s,i)=>i<st.length-1&&s<=d&&d<st[i+1]),a=at(dongji(Y-1)),b=at(dongji(Y)),needLeap=b-a===13,out=[];let num=11,used=false;
+for(let i=a;i<b;i++){let leap=false;if(i>a){if(needLeap&&!used&&!hasZq(st[i],st[i+1])){leap=true;used=true}else num=num%12+1}out.push({start:st[i],len:st[i+1]-st[i],num,leap})}
+cyC.set(Y,out);return out}
+function lunarMonths(LY){if(lC.has(LY))return lC.get(LY);const c1=cycle(LY),c2=cycle(LY+1),i1=c1.findIndex(r=>r.num===1&&!r.leap),i2=c2.findIndex(r=>r.num===1&&!r.leap),out=c1.slice(i1).concat(c2.slice(0,i2));lC.set(LY,out);return out}
+function lunarOf(i){const y=ymd(i).y;for(const LY of [y,y-1])for(const r of lunarMonths(LY))if(i>=r.start&&i<r.start+r.len)return{ly:LY,lm:r.num,ld:i-r.start+1,leap:r.leap};return null}
+function solarOfLunar(LY,lm,ld,leap){const r=lunarMonths(LY).find(x=>x.num===lm&&x.leap===!!leap);return r&&ld>=1&&ld<=r.len?r.start+ld-1:null}
+
+/* 사주 원국 */
+const DST=[[Date.UTC(1987,4,10,2),Date.UTC(1987,9,11,3)],[Date.UTC(1988,4,8,2),Date.UTC(1988,9,9,3)]];
+function buildChart(p){
+let sd;if(p.cal==='lunar'){const i=solarOfLunar(p.y,p.m,p.d,p.leap);if(i==null)return null;sd=ymd(i)}else{const t=new Date(Date.UTC(p.y,p.m-1,p.d));if(t.getUTCMonth()!==p.m-1||t.getUTCDate()!==p.d)return null;sd={y:p.y,m:p.m,d:p.d}}
+const hasT=!!p.time;let wall=Date.UTC(sd.y,sd.m-1,sd.d,12);
+if(hasT){const[hh,mm]=p.time.split(':').map(Number);wall=Date.UTC(sd.y,sd.m-1,sd.d,hh,mm);if(DST.some(([a,b])=>wall>=a&&wall<b))wall-=36e5}
+const tz=wall>=Date.UTC(1954,2,21)&&wall<Date.UTC(1961,7,10)?8.5:9,w=new Date(wall),mins=w.getUTCHours()*60+w.getUTCMinutes(),inst=wall-tz*36e5,wy=w.getUTCFullYear(),sh=tz===9?30:60;
+let Y=wy;if(inst<terms(wy)[0])Y=wy-1;
+const T=terms(Y);let mi=0;for(let i=0;i<12;i++)if(T[i]<=inst)mi=i;
+const ms=([2,4,6,8,0][ys(Y)%5]+mi)%10,mb=(2+mi)%12;
+let dI=Math.floor(wall/DAY);if(hasT&&mins>=1440-sh)dI++;
+const dg=gzOf(dI);let hs=null,hb=null;if(hasT){hb=Math.floor(((mins+sh)%1440)/120);hs=((dg.s%5)*2+hb)%10}
+const fwd=(ys(Y)%2===0)===(p.gender==='M');
+let n=Math.round((fwd?T[mi+1]-inst:inst-T[mi])/DAY/3);n=Math.max(1,Math.min(10,n));
+const dae=Array.from({length:8},(_,k)=>{const j=(k+1)*(fwd?1:-1);return{s:((ms+j)%10+10)%10,b:((mb+j)%12+12)%12,age:n+10*k,year:sd.y+n-1+10*k}});
+const de=SE[dg.s],its=[[SE[ys(Y)],1],[SE[ms],1],[BE[yb(Y)],1],[BE[mb],3],[BE[dg.b],1.5]];if(hasT)its.push([SE[hs],1],[BE[hb],1]);
+let sup=0,tot=0;for(const[e,wt]of its){tot+=wt;if(e===de||e===(de+4)%5)sup+=wt}
+const strong=sup/tot>=.45,WR=strong?[-1.5,1.5,1.5,1,-1.5]:[1.5,-1,-.5,-1.5,2],W=[0,1,2,3,4].map(e=>WR[(e-de+5)%5]);
+const stems=[{s:ys(Y),pos:0},{s:ms,pos:1},{s:dg.s,pos:2}],brs=[{b:yb(Y),pos:0},{b:mb,pos:1},{b:dg.b,pos:2}];if(hasT){stems.push({s:hs,pos:3});brs.push({b:hb,pos:3})}
+const lun=p.cal==='lunar'?{ly:p.y,lm:p.m,ld:p.d,leap:p.leap}:lunarOf(dIdx(sd.y,sd.m,sd.d));
+return{p,sd,Y,ys:ys(Y),yb:yb(Y),ms,mb,ds:dg.s,db:dg.b,hs,hb,hasT,fwd,n,dae,de,strong,W,stems,brs,lun}}
+const god=(ch,s)=>GN[(SE[s]-ch.de+5)%5][(s%2)===(ch.ds%2)?0:1];
+
+/* 들어오는 기운 평가 */
+const LH={0:1,1:0,2:11,11:2,3:10,10:3,4:9,9:4,5:8,8:5,6:7,7:6},LHE={'0-1':2,'2-11':0,'3-10':1,'4-9':3,'5-8':4,'6-7':1};
+const SAM=[[8,0,4,4],[11,3,7,0],[2,6,10,1],[5,9,1,3]],SAMN=['신자진','해묘미','인오술','사유축'];
+const HY=[[0,3,'자묘형'],[2,5,'인사형'],[1,10,'축술형'],[7,10,'술미형']],TRI=[[1,10,7,'축술미 삼형'],[2,5,8,'인사신 삼형']];
+const pk=(a,b)=>Math.min(a,b)+'-'+Math.max(a,b);
+function evalP(ch,s,b,ctx){const W=ch.W;let sc=W[SE[s]]+W[BE[b]];const notes=[];
+const add=(n,d,v,k,pos)=>{sc+=v;notes.push({n,d,v,k,pos})},tone=e=>W[e]>0?'힘이 됨':'부담';
+for(const{s:t,pos}of ch.stems){if(t===s)continue;const nm=SK[Math.min(s,t)]+SK[Math.max(s,t)];
+if((s+5)%10===t){const e=[2,3,4,0,1][Math.min(s,t)%5];if(pos===2)add(nm+'합','일간과 합해 사람·돈에 마음이 묶여요',0,'stem',pos);else add(nm+'합',POSS[pos]+'('+SG[t]+')과 합해 '+EN[e]+' 기운이 생겨요('+tone(e)+')',.5*W[e],'stem',pos)}
+else if(Math.abs(s-t)===6&&Math.min(s,t)<4){if(pos===2)add(nm+'충','일간을 충해 압박이 직접 들어와요',-.5,'stem',pos);else add(nm+'충',POSS[pos]+'('+SG[t]+')을 충해 생각·계획이 흔들려요',-.5-(W[SE[t]]>=1.5?.25:0),'stem',pos)}}
+const have=new Set(ch.brs.map(x=>x.b)),done=new Set();
+for(const tr of TRI){const mem=tr.slice(0,3);if(!mem.includes(b))continue;const o=mem.filter(x=>x!==b);if(o.every(x=>have.has(x))){add(tr[3],'삼형이 완성돼 계약·서류·말을 조심해야 해요',-1.5,'hyung',-1);o.forEach(x=>done.add(pk(b,x)))}}
+for(const{b:t,pos}of ch.brs){if(t===b)continue;const q=pk(b,t),nm=BK[Math.min(b,t)]+BK[Math.max(b,t)];
+if(LH[b]===t){const e=LHE[q];add(nm+'합',POSB[pos]+'('+BR[t]+')와 합해 '+EN[e]+' 기운이 생겨요('+tone(e)+')',.5*W[e],'hap',pos)}
+if((b+6)%12===t)add(nm+'충',POSB[pos]+'('+BR[t]+')를 충해 '+PM[pos]+' 흔들려요',pos===2?-2:pos===1?-1.25:-1,'chung',pos);
+if(!done.has(q))for(const h of HY)if(pk(h[0],h[1])===q){add(h[2],POSB[pos]+'('+BR[t]+')와 형이라 사소한 마찰이 생기기 쉬워요',-.5,'hyung',pos);done.add(q)}}
+SAM.forEach((g,gi)=>{const mem=g.slice(0,3);if(!mem.includes(b))return;const o=mem.filter(x=>x!==b&&have.has(x)),e=g[3];
+if(o.length===2)add(SAMN[gi]+' 삼합',SAMN[gi]+' '+EN[e]+'국이 완성돼요('+tone(e)+')',W[e],'sam',-1);
+else if(o.length===1){const st2=b===g[1]||o[0]===g[1],nm=[b,o[0]].sort((x,y)=>mem.indexOf(x)-mem.indexOf(y)).map(x=>BK[x]).join('');add(nm+' 반합',EN[e]+' 기운이 모여요('+tone(e)+')',(st2?.5:.3)*W[e],'sam',-1)}});
+for(const c of ctx){if(c.b===b)continue;
+if((b+6)%12===c.b){add(c.n+'과 충',c.n+'('+BR[c.b]+')과 부딪혀요',-.5,'ctx',-1);continue}
+let e=null;if(LH[b]===c.b)e=LHE[pk(b,c.b)];else for(const g of SAM){const mem=g.slice(0,3);if(mem.includes(b)&&mem.includes(c.b)&&(b===g[1]||c.b===g[1]))e=g[3]}
+if(e!==null)add(c.n+'과 합',c.n+'('+BR[c.b]+')과 '+EN[e]+' 기운을 만들어요('+tone(e)+')',.25*W[e],'ctx',-1)}
+return{sc,notes,m:sc>=1.5?2:sc>-2?1:0}}
+const SC=[9,8,7,6,5,9,8,7,6,5],SB=[9,8,7,6,5,4,9,8,7,6,5,4],MC=[11,10,9,8,7,11,10,9,8,7],MB=[9,11,8,8,11,7,7,11,10,10,11,9];
+function tojeong(ch,Y){const L=ch.lun;if(!L)return null;const r=lunarMonths(Y).find(x=>x.num===L.lm&&!x.leap);if(!r)return null;
+const age=Y-L.ly+1,tae=MC[ys(Y)]+MB[yb(Y)],wm=([2,4,6,8,0][ys(Y)%5]+L.lm-1)%10,wb=(L.lm+1)%12,ld=Math.min(L.ld,r.len),g=gzOf(r.start+ld-1);
+return''+(((age+tae)%8)||8)+(((r.len+SC[wm]+SB[wb])%6)||6)+(((ld+SC[g.s]+MB[g.b])%3)||3)}
+
+/* 함께 풀어 본 내용 */
+const ME={id:'me',name:'나',gender:'F',cal:'solar',leap:false,y:1984,m:8,d:20,time:'02:15',created:0};
+const ME_FACTS=['용신 목(木) · 희신 화(火)','식상 강함: 표현·기획·손재주','대운수 4 · 역행'],ME_OH=['용신','희신','많음','','많음'];
+const ME_DY=[[1,'무난한 유년'],[1,'오화가 받쳐 줘 활동적인 시기'],[1,'재능으로 사회에 자리 잡은 시기'],[0,'가장 바쁘고 소모가 큰 10년'],[2,'용신 대운, 인생 상승기'],[2,'좋은 흐름 지속, 자기 일로 전환'],[1,'안정'],[1,'관인상생, 평안한 노년']];
+const YN={2026:'불이 약한 사주에 불이 들어와 힘이 붙은 해예요. 내 것을 만들고 싶은 마음(비견·겁재)이 커지고, 자오충으로 바깥 환경이 흔들려 방향을 고민하게 돼요. 돈은 들어와도 잘 나가요.',2027:'정임합으로 일·조직의 압박이 묶여 도움으로 바뀌는 해예요. 대신 축술미 삼형과 상관이 걸려 계약·서류·말을 조심해야 해요. 중요한 결정은 3·5·11월에 하고 4·7·10월은 피하세요.'};
+const TJ={2026:['忙忙歸客 臨渡無船','갈 길 바쁜 나그네가 나루터에 닿았는데 배가 없다: 마음은 급한데 때가 아직 오지 않은 해.'],2027:['一人之害 及於百人','선득후실(先得後失), 먼저 얻고 나중에 잃는 괘. 분실과 지출을 조심하고, 계획은 어긋나기 쉬우니 몸가짐을 삼가라는 풀이. 4월엔 말을 가볍게 하지 말 것.']};
+const MN={'2026-10':[1,'일과 책임이 커지는 달: 성과는 남지만 체력·서류 챙기기'],'2027-0':[1,'새 출발 기운, 직장 변화 신호(인신충)'],'2027-1':[2,'관인상생: 평가·인사·지원 받기 좋음'],'2027-2':[0,'진술충: 계획 흔들림'],'2027-3':[2,'연중 최고: 도움과 힘이 함께'],'2027-4':[1,'에너지 상승, 추진력'],'2027-5':[0,'삼형·충 최고조: 계약·말조심'],'2027-6':[1,'일 많고 바쁨, 지출 체크'],'2027-7':[1,'결과물이 잘 나옴, 말은 부드럽게'],'2027-8':[0,'삼형 재점화: 서류 실수 주의'],'2027-9':[2,'해미합으로 나무 기운: 하반기 최고'],'2027-10':[0,'관성이 강해 연말 피로']};
+const DN={'2026-12-07':[2,'정인: 도움받고 정리하기 좋은 날. 정오 무렵 대설로 경자월 시작'],'2026-12-08':[0,'진술충과 신자진 수국: 일 몰림·일정 변동, 동료와 나누기'],'2026-12-09':[2,'불 기운 보충: 자신감·추진력, 지출만 확인'],'2026-12-10':[1,'식신: 아이디어·결과물, 윗선과 이견엔 한 발 물러서기'],'2026-12-11':[0,'축술미 삼형과 상관: 말조심, 일찍 마무리'],'2026-12-12':[1,'편재: 장보기·나들이로 바쁜 날, 과로 주의'],'2026-12-13':[1,'병신합: 푹 쉬기 좋은 날'],'2026-12-15':[0,'물 기운 이달 최고조: 기운이 가장 처짐'],'2026-12-16':[2,'관인상생: 일에서 인정받기 좋음'],'2026-12-18':[2,'나무와 불이 함께 들어와 힘이 붙음'],'2026-12-19':[2,'나무와 불이 함께 들어와 힘이 붙음'],'2026-12-20':[0,'진술충: 일정 변동'],'2026-12-24':[0,'원국 월주와 같은 임신: 업무 압박'],'2026-12-30':[2,'연말 마무리·결과물 정리에 유리'],'2026-12-31':[2,'연말 마무리·결과물 정리에 유리']};
+
+/* 상태와 저장 */
+const CH=buildChart(ME);
+const store={mode:'loading',memos:{}};let DB=null;
+const FB=FIREBASE_DB_URL.trim().replace(/\/+$/,'');
+const now=new Date(),TY=now.getFullYear(),TM=now.getMonth()+1,TD=now.getDate(),TK=key(TY,TM,TD);
+const st={Y:sajuAt(TY,TM,TD).Y,cy:TY,cm:TM,sel:TK};
+function dayInfo(y,m,d){const i=dIdx(y,m,d),g=gzOf(i),sa=sajuAt(y,m,d),e=evalP(CH,g.s,g.b,[{b:yb(sa.Y),n:'세운'},{b:sa.mo.b,n:'월운'}]),ov=DN[key(y,m,d)];return{i,g,Y:sa.Y,mo:sa.mo,e,m:ov?ov[0]:e.m,ov}}
+function cleanMemos(o){const out={};if(o&&typeof o==='object')for(const[k,v]of Object.entries(o)){const items=(Array.isArray(v)?v:v&&Array.isArray(v.items)?v.items:[]).filter(x=>x&&typeof x.text==='string').map(x=>({id:String(x.id||Math.random().toString(36).slice(2)),text:x.text.slice(0,200),at:+x.at||0}));if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&items.length)out[k]=items}return out}
+const wq={};
+function chain(k,f){const p=(wq[k]||Promise.resolve()).then(f).catch(e=>{console.error(e);toast('저장하지 못했어요. 잠시 후 다시 해 주세요')});wq[k]=p;return p}
+function saveLocal(){try{localStorage.setItem('saju-cal-memos',JSON.stringify(store.memos))}catch(e){toast('이 브라우저에는 저장할 수 없어요')}}
+function loadLocal(){try{store.memos=cleanMemos(JSON.parse(localStorage.getItem('saju-cal-memos')||'{}'))}catch(e){}}
+function persist(k,obj){
+if(store.mode==='claude')return chain(k,()=>obj?DB.collection('memos').doc(k).set(obj):DB.collection('memos').doc(k).delete());
+if(store.mode==='firebase')return chain(k,()=>fetch(FB+'/saju/memos/'+k+'.json',obj?{method:'PUT',body:JSON.stringify(obj)}:{method:'DELETE'}).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status)}));
+saveLocal()}
+function ready(){if(store.mode!=='loading')return true;toast('메모 저장소에 연결하는 중이에요. 잠시 후 다시 해 주세요');return false}
+let tT=null;
+function toast(msg,undo){const t=$('toast');t.innerHTML='<span>'+esc(msg)+'</span>'+(undo?'<button type="button" id="tundo">되돌리기</button>':'');t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('on'),undo?6000:3000);if(undo)$('tundo').onclick=()=>{t.classList.remove('on');undo()}}
+
+/* 화면 */
+function renderHead(){
+$('hfacts').innerHTML=ME_FACTS.map(f=>'<li>'+f+'</li>').join('');
+const cols=[[CH.hs,CH.hb,'시주'],[CH.ds,CH.db,'일주'],[CH.ms,CH.mb,'월주'],[CH.ys,CH.yb,'연주']];
+$('pillars').innerHTML=cols.map(([s,b,lb],i)=>'<div class="pc'+(i===1?' me':'')+'"><div class="lb">'+lb+'</div><div class="gd">'+(i===1?'나':god(CH,s))+'</div><div class="ch e'+SE[s]+'">'+SG[s]+'</div><div class="rd">'+SK[s]+' · '+EN[SE[s]]+'</div><hr><div class="ch e'+BE[b]+'">'+BR[b]+'</div><div class="rd">'+BK[b]+' · '+EN[BE[b]]+'</div><div class="gd">'+god(CH,BH[b])+'</div></div>').join('');
+const cnt=[0,0,0,0,0];cols.forEach(([s,b])=>{cnt[SE[s]]++;cnt[BE[b]]++});
+$('oh').innerHTML=cnt.map((c,e)=>'<div><b>'+EH[e]+' '+c+'</b>'+ME_OH[e]+'&nbsp;</div>').join('')}
+function renderDaeun(){const ci=CH.dae.findIndex(x=>TY>=x.year&&TY<x.year+10);
+$('dnote').textContent='세는 나이 기준이에요. 절기로 정밀하게 계산하면 바뀌는 시점이 1년쯤 늦어요(정묘 대운은 2028년 가을부터). 카드를 누르면 그 대운이 시작되는 해로 이동해요.';
+$('dy').innerHTML=CH.dae.map((x,i)=>{const[m,kw]=ME_DY[i];
+return'<button class="dc'+(i===ci?' now':'')+'" data-y="'+x.year+'"><div class="yr">'+x.age+'~'+(x.age+9)+'세 · '+x.year+'~'+(x.year+9)+'</div><div class="gz"><span>'+hz(x.s,x.b)+'</span><span class="mk m'+m+'">'+MK[m]+'</span></div>'+(i===ci?'<div class="tag">지금</div>':i===ci+1?'<div class="tag">다음</div>':'')+'<div class="kw">'+kw+'</div></button>'}).join('')}
+function renderYear(){const Y=st.Y;$('ycur').textContent=Y;
+const s=ys(Y),b=yb(Y),dx=CH.dae.find(x=>Y>=x.year&&Y<x.year+10),r=evalP(CH,s,b,dx?[{b:dx.b,n:'대운'}]:[]),ip=kst(terms(Y)[0]),age=Y-CH.sd.y+1;
+const txt=YN[Y]||('천간은 '+SG[s]+' '+god(CH,s)+'('+GK[god(CH,s)]+'), 지지는 '+BR[b]+' '+god(CH,BH[b])+'('+GK[god(CH,BH[b])]+'). '+['지키는 쪽이 이로운 해예요.','무난하게 흘러가는 해예요.','기운을 받는 해라 하고 싶은 일을 밀어 보기 좋아요.'][r.m]);
+const tc=age>0?tojeong(CH,Y):null,tj=TJ[Y];
+$('yc').innerHTML='<div class="gz"><span>'+hz(s,b)+'</span><span class="mk m'+r.m+'">'+MK[r.m]+'</span></div><div class="sub">'+kr(s,b)+'년 · '+(age>0?'세는 나이 '+age+'세 · ':'')+(dx?SG[dx.s]+BR[dx.b]+' 대운 · ':'')+'입춘 '+ip.m+'/'+ip.d+'부터</div><p>'+txt+'</p><ul class="chips"><li>천간 '+god(CH,s)+'</li><li>지지 '+god(CH,BH[b])+'</li>'+r.notes.map(n=>'<li class="'+(n.v>0?'p':n.v<0?'n':'')+'" title="'+esc(n.d)+'">'+n.n+'</li>').join('')+'</ul>'+(tc?'<div class="tj"><p><b>토정비결 '+tc+'괘</b></p>'+(tj?'<p class="hz">'+tj[0]+'</p><p>'+tj[1]+'</p>':'<p class="mute">'+tc+'괘 풀이는 토정비결 책이나 사이트에서 찾아보세요.</p>')+'</div>':'');
+const ctx=[{b,n:'세운'}];
+$('months').innerHTML=monthsOf(Y).map(mo=>{const e=evalP(CH,mo.s,mo.b,ctx),ov=MN[Y+'-'+mo.i],m=ov?ov[0]:e.m,k=kst(mo.t),kw=ov?ov[1]:(e.notes.length?e.notes.slice(0,3).map(n=>n.n).join(', '):GK[god(CH,mo.s)]);
+return'<button class="mc'+(st.cy===k.y&&st.cm===k.m?' on':'')+'" data-y="'+k.y+'" data-m="'+k.m+'"><div class="t1"><span>'+TN[mo.i]+' '+k.m+'/'+k.d+'~</span><span class="mk m'+m+'">'+MK[m]+'</span></div><div class="gz">'+hz(mo.s,mo.b)+'</div><div class="gd">'+god(CH,mo.s)+' · '+god(CH,BH[mo.b])+'</div><div class="kw">'+kw+'</div></button>'}).join('')}
+function renderCal(){const{cy,cm}=st;$('ctitle').textContent=cy+'년 '+cm+'월';
+const first=new Date(cy,cm-1,1).getDay(),days=new Date(cy,cm,0).getDate();
+let h=['일','월','화','수','목','금','토'].map((w,i)=>'<div class="dow'+(i===0?' su':i===6?' sa':'')+'">'+w+'</div>').join('');
+for(let i=0;i<first;i++)h+='<div class="dd out"></div>';
+for(let d=1;d<=days;d++){const k=key(cy,cm,d),i=dIdx(cy,cm,d),x=dayInfo(cy,cm,d),g=x.g,mk=x.m,wd=(first+d-1)%7,tm=termOn(cy,cm,d),lu=lunarOf(i),mm=(store.memos[k]||[]).length;
+h+='<button class="dd k'+mk+(wd===0?' su':wd===6?' sa':'')+(k===TK?' today':'')+(k===st.sel?' sel':'')+'" data-k="'+k+'" aria-label="'+cm+'월 '+d+'일 '+kr(g.s,g.b)+'일 '+['조심','무난','좋음'][mk]+(mm?' 메모 '+mm+'개':'')+'"><span class="n">'+d+'</span><span class="g">'+hz(g.s,g.b)+'</span>'+(lu?'<span class="lu">'+(lu.leap?'윤':'')+lu.lm+'.'+lu.ld+'</span>':'')+(tm?'<span class="tm">'+tm.n+'</span>':'')+(mm?'<span class="mm">메모 '+mm+'</span>':'')+'<i class="dot m'+mk+'"></i></button>'}
+$('cgrid').innerHTML=h;renderDetail()}
+function renderDetail(){const[y,m,d]=st.sel.split('-').map(Number),i=dIdx(y,m,d),x=dayInfo(y,m,d),g=x.g,tm=termOn(y,m,d),lu=lunarOf(i),son=lu&&(lu.ld%10===9||lu.ld%10===0),mk=x.m;
+const verdict=x.ov?x.ov[1]:['조심하는 날: 큰 결정이나 민감한 대화는 미루기','무난한 날: 하던 일을 차분히','기운을 받는 날: 중요한 일을 추진하기 좋아요'][mk];
+const keep=$('mi')&&$('mi').dataset.k===st.sel?$('mi').value:'',items=store.memos[st.sel]||[];
+$('detail').innerHTML='<div class="big">'+hz(g.s,g.b)+'</div><div><h3>'+y+'년 '+m+'월 '+d+'일 ('+WDN[new Date(y,m-1,d).getDay()]+') · '+kr(g.s,g.b)+'일 <span class="mk m'+mk+'">'+MK[mk]+'</span></h3>'
++'<p>'+verdict+'</p>'
++'<p class="mute">'+(lu?'음력 '+(lu.leap?'윤':'')+lu.lm+'월 '+lu.ld+'일'+(son?' · 손 없는 날':'')+' · ':'')+SG[ys(x.Y)]+BR[yb(x.Y)]+'년 '+SG[x.mo.s]+BR[x.mo.b]+'월'+(tm?' · '+tm.n+' '+tm.k.h+':'+pad(tm.k.mi)+'경 절입':'')+'</p>'
++'<p class="mute">천간 '+SG[g.s]+' '+god(CH,g.s)+'('+GK[god(CH,g.s)]+') · 지지 '+BR[g.b]+' '+god(CH,BH[g.b])+'('+GK[god(CH,BH[g.b])]+')</p>'+(x.e.notes.length?'<ul>'+x.e.notes.map(n=>'<li><b>'+n.n+'</b> '+n.d+'</li>').join('')+'</ul>':'')
++'</div><div class="memo"><h4>메모</h4><ul class="ml">'+items.map(it=>'<li><span>'+esc(it.text)+'</span><button class="mdel" type="button" data-id="'+esc(it.id)+'" aria-label="메모 지우기">×</button></li>').join('')+'</ul><form class="mf" id="mf"><input id="mi" data-k="'+st.sel+'" maxlength="200" placeholder="'+m+'월 '+d+'일 메모" autocomplete="off" aria-label="메모 내용"><button class="btn" type="submit">추가</button></form></div>';
+if(keep)$('mi').value=keep}
+function rangeDays(){const v=$('fr').value;if(v==='custom'){const a=$('ff').value,b=$('ft').value;if(!a||!b)return null;const[ay,am,ad]=a.split('-').map(Number),[by,bm,bd]=b.split('-').map(Number);let s=dIdx(ay,am,ad),e=dIdx(by,bm,bd);if(e<s)[s,e]=[e,s];return[s,Math.min(e,s+730)]}const s=dIdx(TY,TM,TD)+1;return[s,s+(+v)-1]}
+function renderFinder(){const pur=$('fp').value,custom=$('fr').value==='custom';$('ffw1').hidden=!custom;$('ffw2').hidden=!custom;
+const rg=rangeDays();if(!rg){$('fsum').textContent='';$('fres').innerHTML='<li class="mute">시작일과 끝일을 골라 주세요.</li>';return}
+const out=[],isIn=z=>z==='정인'||z==='편인';
+for(let i=rg[0];i<=rg[1];i++){const{y,m,d}=ymd(i),lu=lunarOf(i),son=lu&&(lu.ld%10===9||lu.ld%10===0),wd=new Date(y,m-1,d).getDay(),x=dayInfo(y,m,d),gs=god(CH,x.g.s),gb=god(CH,BH[x.g.b]),has=f=>x.e.notes.some(f),tags=[];
+let v=x.e.sc;if(x.ov)v=x.ov[0]===2?Math.max(v,2):x.ov[0]===0?Math.min(v,-2.5):Math.max(-1.9,Math.min(v,1.4));
+const dc=has(n=>n.k==='chung'&&n.pos===2);
+if(pur==='move'){if(son){v+=1.5;tags.push('손 없는 날')}if(dc){v-=3;tags.push('일지 충')}if(isIn(gs)||isIn(gb)){v+=.75;tags.push('인성(집·문서)')}}
+const hy=has(n=>n.k==='hyung');
+if(pur==='contract'){if(hy){v-=2;tags.push('형(서류 조심)')}if(dc){v-=2;tags.push('일지 충')}if(isIn(gs)||isIn(gb)){v+=1;tags.push('인성(문서)')}if(['정재','정관'].includes(gs))v+=.5}
+if(pur==='meet'){if(['정관','정인','식신'].includes(gs)){v+=.75;tags.push(gs+' 날')}if(gs==='상관'){v-=1;tags.push('상관(말조심)')}if(has(n=>n.k==='chung'&&n.pos===1)){v-=1.5;tags.push('월지 충')}}
+if(pur==='trip'){if(wd===0||wd===6){v+=.5;tags.push('주말')}if(has(n=>n.k==='chung'))v-=1;if(['식신','편재'].includes(gs)){v+=.5;tags.push(gs+' 날')}}
+if(pur==='good'){const pos=x.e.notes.filter(n=>n.v>0).slice(0,2).map(n=>n.n);if(pos.length)tags.push(...pos);else if(x.m===2)tags.push(gs+' 날')}
+out.push({i,y,m,d,wd,g:x.g,sc:v,bad:x.m===0||(pur==='move'&&dc)||(pur==='contract'&&(hy||dc)),tags,mk:x.m})}
+const okN=out.filter(r=>!r.bad).length;out.sort((a,b)=>(a.bad-b.bad)||(b.sc-a.sc)||(a.i-b.i));
+$('fsum').textContent=out.length+'일 중 '+okN+'일이 조심할 날이 아니에요. 점수 높은 순으로 10일을 골랐어요.';
+$('fres').innerHTML=out.slice(0,10).map((r,k)=>'<li><button class="fr" data-k="'+key(r.y,r.m,r.d)+'"><span class="rk">'+(k+1)+'</span><span><span class="dt">'+r.y+'.'+r.m+'.'+r.d+' ('+WDN[r.wd]+')</span><span class="gz">'+hz(r.g.s,r.g.b)+'</span><span class="why">'+(r.tags.length?r.tags.join(' · '):r.mk===2?'기운 받는 날':'무난한 흐름')+'</span></span><span class="pm m'+r.mk+'" title="'+['조심','무난','좋음'][r.mk]+'">'+MK[r.mk]+'</span></button></li>').join('')}
+function renderStatus(){$('sstat').textContent={loading:'메모 저장소에 연결하는 중이에요…',claude:'메모는 Claude 계정에 저장돼서 다른 기기에서도 보여요.',firebase:'메모는 Firebase에 저장돼서 기기끼리 공유돼요.',local:'메모는 이 기기의 브라우저에만 저장돼요.'}[store.mode]}
+function renderAll(){renderHead();renderDaeun();renderYear();renderCal();renderFinder();renderStatus()}
+
+/* 동작 */
+function setYear(Y){st.Y=Math.max(1985,Math.min(2098,Y));if(st.Y===sajuAt(TY,TM,TD).Y){st.cy=TY;st.cm=TM;st.sel=TK}else{const k=kst(terms(st.Y)[0]);st.cy=k.y;st.cm=k.m;st.sel=key(k.y,k.m,k.d)}renderYear();renderCal()}
+function setMonth(y,m,sel){st.cy=y;st.cm=m;st.Y=sajuAt(y,m,15).Y;st.sel=sel||(y===TY&&m===TM?TK:key(y,m,1));renderYear();renderCal()}
+function goDate(k){const[y,m]=k.split('-').map(Number);setMonth(y,m,k);$('cal').scrollIntoView({behavior:'smooth',block:'start'})}
+function addMemo(k,text){const items=[...(store.memos[k]||[]),{id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),text:text.slice(0,200),at:Date.now()}];store.memos[k]=items;persist(k,{items});renderCal();const mi=$('mi');if(mi)mi.focus()}
+function delMemo(k,id){const old=store.memos[k]||[],items=old.filter(x=>x.id!==id);if(items.length)store.memos[k]=items;else delete store.memos[k];persist(k,items.length?{items}:null);renderCal();
+toast('메모를 지웠어요',()=>{store.memos[k]=old;persist(k,{items:old});renderCal()})}
+$('yp').onclick=()=>setYear(st.Y-1);$('yn').onclick=()=>setYear(st.Y+1);$('yt').onclick=()=>setYear(sajuAt(TY,TM,TD).Y);
+$('cp').onclick=()=>{let y=st.cy,m=st.cm-1;if(m<1){m=12;y--}setMonth(y,m)};
+$('cn').onclick=()=>{let y=st.cy,m=st.cm+1;if(m>12){m=1;y++}setMonth(y,m)};
+$('ct').onclick=()=>setMonth(TY,TM);
+$('dy').onclick=e=>{const b=e.target.closest('.dc');if(b)setYear(+b.dataset.y)};
+$('months').onclick=e=>{const b=e.target.closest('.mc');if(b){setMonth(+b.dataset.y,+b.dataset.m);$('cal').scrollIntoView({behavior:'smooth',block:'start'})}};
+$('cgrid').onclick=e=>{const b=e.target.closest('.dd');if(b&&b.dataset.k){st.sel=b.dataset.k;for(const x of $('cgrid').querySelectorAll('.sel'))x.classList.remove('sel');b.classList.add('sel');renderDetail()}};
+$('detail').addEventListener('submit',e=>{e.preventDefault();const v=$('mi').value.trim();if(v&&ready())addMemo(st.sel,v)});
+$('detail').addEventListener('click',e=>{const b=e.target.closest('.mdel');if(b&&ready())delMemo(st.sel,b.dataset.id)});
+$('fp').onchange=renderFinder;$('ff').onchange=renderFinder;$('ft').onchange=renderFinder;
+$('fr').onchange=()=>{if($('fr').value==='custom'&&!$('ff').value){$('ff').value=TK;const e=ymd(dIdx(TY,TM,TD)+90);$('ft').value=key(e.y,e.m,e.d)}renderFinder()};
+$('fres').onclick=e=>{const b=e.target.closest('.fr');if(b)goDate(b.dataset.k)};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&store.mode==='firebase')fetch(FB+'/saju/memos.json').then(r=>r.ok?r.json():undefined).then(j=>{if(j===undefined)return;store.memos=cleanMemos(j);renderCal()}).catch(()=>{})});
+renderAll();
+
+/* 메모 저장소: Claude 안에서는 계정 저장소, 깃허브에서는 Firebase 또는 이 기기 */
+(async()=>{let db=null;
+if(typeof window!=='undefined'&&window.claude&&typeof window.claude.use==='function'){try{db=await window.claude.use('db')}catch(e){db=null}}
+if(db){DB=db;store.mode='claude';renderStatus();let got=false;const timer=setTimeout(()=>{if(!got)$('sstat').textContent='메모 저장소에 아직 연결되지 않았어요. 연결되면 메모가 나타나요.'},10000);
+DB.collection('memos').onSnapshot(s=>{const o={};for(const d of s.docs)o[d.id]=d.data();store.memos=cleanMemos(o);if(!s.metadata.fromCache&&!got){got=true;clearTimeout(timer);renderStatus()}renderCal()},()=>{got=true;clearTimeout(timer);renderStatus();toast('메모를 불러오지 못했어요')});
+return}
+if(FB){try{const r=await fetch(FB+'/saju/memos.json');if(r.ok){store.memos=cleanMemos(await r.json());store.mode='firebase';renderAll();return}}catch(e){}}
+loadLocal();store.mode='local';renderAll()})();
+}
+</script>
+</body>
+</html>
